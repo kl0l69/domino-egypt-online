@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#070d0b">
+<meta name="description" content="دومينو مصري — لعبة الدومينو المصرية أونلاين بكود غرفة أو ضد الكمبيوتر، تعمل على الموبايل والكمبيوتر ومن غير حسابات.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="دومينو">
+<title>دومينو مصري — Anaconda Dominoes</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ══════════════ شاشة البداية ══════════════ -->
+  <section id="screen-splash" class="screen is-active">
+    <div class="splash-inner">
+      <div class="brand">
+        <div class="emblem" id="emblem-slot" aria-hidden="true"></div>
+        <h1 class="title">دومينو <span>مصري</span></h1>
+        <div class="wordmark" aria-label="Developer.tsx">
+          <span class="wm-dots"><i></i><i></i><i></i></span>
+          <span class="wm-text">Developer.tsx</span>
+        </div>
+        <p class="tagline">اللعبة المصرية الأصلية — أونلاين بكود غرفة، أو ضد الكمبيوتر من غير نت</p>
+      </div>
+
+      <div class="splash-card">
+        <label class="field">
+          <span>اسمك في اللعب</span>
+          <input id="player-name" type="text" maxlength="14" autocomplete="nickname" placeholder="اكتب اسمك">
+        </label>
+
+        <button id="btn-create" class="btn btn-primary btn-lg">
+          <span class="ico">＋</span> إنشاء غرفة جديدة
+        </button>
+
+        <div class="join-row">
+          <input id="room-code" type="text" maxlength="6" inputmode="latin" autocomplete="off"
+                 spellcheck="false" placeholder="كود الغرفة" aria-label="كود الغرفة">
+          <button id="btn-join" class="btn btn-ghost">دخول</button>
+        </div>
+
+        <button id="btn-bot" class="btn btn-outline btn-lg">
+          <span class="ico">▶</span> لعب ضد الكمبيوتر
+        </button>
+
+        <div class="splash-links">
+          <button data-sheet="how">طريقة اللعب</button>
+          <span>·</span>
+          <button data-sheet="dev">تواصل مع المطور</button>
+          <span>·</span>
+          <button data-sheet="settings">الإعدادات</button>
+        </div>
+      </div>
+
+      <div class="splash-foot">
+        <span id="net-status" class="net-status"><i></i> متصل</span>
+        <span id="install-hint" class="install-hint" hidden>ثبّت اللعبة على شاشتك الرئيسية</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ غرفة الانتظار ══════════════ -->
+  <section id="screen-lobby" class="screen">
+    <div class="lobby-inner">
+      <div class="lobby-head">
+        <button class="icon-btn" id="btn-lobby-back" aria-label="رجوع">↩</button>
+        <h2>غرفة الانتظار</h2>
+      </div>
+
+      <div class="code-panel">
+        <span class="code-label">كود الغرفة</span>
+        <div class="code-value" id="lobby-code">----</div>
+        <div class="code-actions">
+          <button class="btn btn-ghost btn-sm" id="btn-copy-code">نسخ الكود</button>
+          <button class="btn btn-ghost btn-sm" id="btn-share-code">مشاركة</button>
+        </div>
+        <p class="code-hint">ابعت الكود لصحابك يدخلوا بيه من شاشة البداية</p>
+      </div>
+
+      <div class="seat-list" id="lobby-seats"></div>
+
+      <div class="lobby-actions">
+        <button class="btn btn-primary btn-lg" id="btn-start">ابدأ اللعب</button>
+        <p class="lobby-note" id="lobby-note">محتاج لاعبين على الأقل</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ شاشة اللعب ══════════════ -->
+  <section id="screen-game" class="screen">
+    <header class="hud">
+      <button class="icon-btn" id="btn-menu" aria-label="القائمة">☰</button>
+      <div class="hud-score">
+        <div class="score-side" id="score-side-a"><b id="score-a">0</b><small>أنت</small></div>
+        <div class="score-sep">:</div>
+        <div class="score-side" id="score-side-b"><b id="score-b">0</b><small>خصم</small></div>
+      </div>
+      <div class="hud-meta">
+        <span class="pill" id="round-pill">جولة ١</span>
+        <span class="pill pill-gold" id="target-pill">هدف ١٥١</span>
+      </div>
+    </header>
+
+    <div class="table-wrap">
+      <div class="table">
+        <div class="table-mark" id="table-mark" aria-hidden="true"></div>
+        <div class="seats">
+          <div class="seat seat-top" id="seat-top"></div>
+          <div class="seat seat-left" id="seat-left"></div>
+          <div class="seat seat-right" id="seat-right"></div>
+        </div>
+        <div class="board" id="board">
+          <div class="board-empty" id="board-empty">
+            <span>اختر قطعة للبداية</span>
+          </div>
+          <div class="chain" id="chain"></div>
+          <button class="end-slot end-left" data-side="left" aria-label="الطرف الأيسر"><span></span></button>
+          <button class="end-slot end-right" data-side="right" aria-label="الطرف الأيمن"><span></span></button>
+        </div>
+        <div class="boneyard" id="boneyard" hidden>
+          <div class="by-stack"><i></i><i></i><i></i></div>
+          <span id="boneyard-count">٠</span>
+        </div>
+      </div>
+      <div class="turn-banner" id="turn-banner"><span></span></div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <footer class="me-bar">
+      <div class="me-head">
+        <div class="me-id">
+          <span class="avatar avatar-me" id="me-avatar">أ</span>
+          <div>
+            <b id="me-name">أنت</b>
+            <small id="me-sub">دورك</small>
+          </div>
+        </div>
+        <div class="me-actions">
+          <button class="btn btn-ghost btn-sm" id="btn-draw" hidden>اسحب</button>
+          <button class="btn btn-ghost btn-sm" id="btn-pass" hidden>تخطَّ الدور</button>
+          <button class="btn btn-ghost btn-sm" id="btn-hint">تلميح</button>
+        </div>
+      </div>
+      <div class="hand" id="hand"></div>
+    </footer>
+  </section>
+
+  <!-- ══════════════ النوافذ ══════════════ -->
+  <div class="sheet-layer" id="sheet-layer" hidden>
+    <div class="sheet" role="dialog" aria-modal="true">
+      <button class="sheet-close" id="sheet-close" aria-label="إغلاق">✕</button>
+      <div class="sheet-body" id="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- قوالب النوافذ -->
+  <template id="tpl-how">
+    <h3>طريقة اللعب</h3>
+    <div class="prose">
+      <p>دومينو مصري على طقم ٢٨ قطعة من <b>٠-٠</b> إلى <b>٦-٦</b>. الهدف إنك تخلص قطعك قبل الخصم.</p>
+      <ol>
+        <li><b>التوزيع:</b> ٧ قطع لكل لاعب. مع لاعبين الاتنين، ١٤ قطعة في السحب. مع أربعة، بتنلعب فريقين (اللاعب اللي قصادك شريكك) وكل القطع بتتوزع.</li>
+        <li><b>البداية:</b> صاحب أعلى دبل بيبدأ، ولو مفيش دبل يبدأ صاحب أعلى قطعة.</li>
+        <li><b>الدور:</b> تلعب قطعة طرفها بيطابق طرف من طرفي السلسلة. دوس على القطعة وبعدها على الطرف اللي تحبه.</li>
+        <li><b>مفيش قطعة مناسبة:</b> اسحب من السحب. لو السحب خلص، اضغط «تخطَّ الدور».</li>
+        <li><b>الكف:</b> أول واحد يخلص قطعه بياخد مجموع نقط قطع الخصوم.</li>
+        <li><b>مقفولة:</b> لو اللعب اتقفل ومحدش عنده قطعة، الفريق الأقل نقط بيكسب وبياخد نقط الخصوم.</li>
+        <li><b>الماتش:</b> أول فريق يوصل لنقطة الهدف (١٥١ افتراضيًا) بيكسب الماتش.</li>
+      </ol>
+      <p class="muted">أونلاين: اعمل غرفة وابعت الكود، أو ادخل بكود صاحبك. الدخول بكود فقط — من غير حساب ولا إيميل.</p>
+    </div>
+  </template>
+
+  <template id="tpl-dev">
+    <h3>تواصل مع المطور</h3>
+    <div class="dev-card">
+      <div class="dev-avatar">🐍</div>
+      <div>
+        <b>مطوّر اللعبة</b>
+        <small>Developer.tsx</small>
+      </div>
+    </div>
+    <div class="dev-links">
+      <a href="https://github.com/kl0l69/domino-egypt-online/issues" target="_blank" rel="noopener">مشكلة أو اقتراح</a>
+      <a href="https://github.com/kl0l69/domino-egypt-online" target="_blank" rel="noopener">المستودع</a>
+    </div>
+    <p class="muted small">لو لقيت مشكلة أو عندك اقتراح، اكتبه في صفحة المشكلات على المستودع.</p>
+  </template>
+
+  <template id="tpl-settings">
+    <h3>الإعدادات</h3>
+    <div class="settings">
+      <div class="set-row">
+        <label for="set-sound">الأصوات</label>
+        <input type="checkbox" id="set-sound" class="switch">
+      </div>
+      <div class="set-row">
+        <label for="set-vibe">الاهتزاز</label>
+        <input type="checkbox" id="set-vibe" class="switch">
+      </div>
+      <div class="set-row">
+        <label for="set-target">نقطة الفوز بالماتش</label>
+        <select id="set-target">
+          <option value="101">١٠١</option>
+          <option value="151">١٥١</option>
+          <option value="201">٢٠١</option>
+        </select>
+      </div>
+      <div class="set-row">
+        <label for="set-players">عدد اللاعبين (ضد الكمبيوتر)</label>
+        <select id="set-players">
+          <option value="2">٢</option>
+          <option value="3">٣</option>
+          <option value="4">٤ (فريقين)</option>
+        </select>
+      </div>
+      <div class="set-row">
+        <label for="set-difficulty">مستوى الكمبيوتر</label>
+        <select id="set-difficulty">
+          <option value="easy">سهل</option>
+          <option value="normal">متوسط</option>
+          <option value="hard">صعب</option>
+        </select>
+      </div>
+      <div class="set-row">
+        <label for="set-speed">سرعة الكمبيوتر</label>
+        <select id="set-speed">
+          <option value="fast">سريع</option>
+          <option value="normal">عادي</option>
+        </select>
+      </div>
+    </div>
+    <div class="stats-box" id="stats-box"></div>
+    <button class="btn btn-ghost btn-sm" id="btn-reset-stats">تصفير الإحصائيات</button>
+  </template>
+
+  <template id="tpl-menu">
+    <h3>القائمة</h3>
+    <div class="menu-list">
+      <button class="btn btn-outline" data-sheet="how">طريقة اللعب</button>
+      <button class="btn btn-outline" data-sheet="settings">الإعدادات</button>
+      <button class="btn btn-outline" data-sheet="dev">تواصل مع المطور</button>
+      <button class="btn btn-danger" id="btn-leave">الخروج من الماتش</button>
+    </div>
+  </template>
+
+  <template id="tpl-result">
+    <div class="result" id="result-root">
+      <div class="result-badge" id="result-badge">🏆</div>
+      <h3 id="result-title">كسبت!</h3>
+      <p id="result-sub"></p>
+      <div class="result-table" id="result-table"></div>
+      <div class="result-actions">
+        <button class="btn btn-primary" id="btn-next-round">الجولة اللي بعدها</button>
+        <button class="btn btn-ghost" id="btn-result-exit">خروج</button>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-connecting">
+    <div class="connecting">
+      <div class="spinner"></div>
+      <h3 id="conn-title">جاري الاتصال…</h3>
+      <p id="conn-sub" class="muted"></p>
+      <button class="btn btn-ghost btn-sm" id="btn-conn-cancel">إلغاء</button>
+    </div>
+  </template>
+</div>
+
+<script src="js/emblem.js"></script>
+<script src="js/store.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/net.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
