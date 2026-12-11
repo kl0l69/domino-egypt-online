@@ -222,6 +222,33 @@ async function views() {
   return { snap, errors };
 }
 
+async function pwa() {
+  const tab = await boot(await newTab('about:blank'), 'لاعب');
+  // انتظر تسجيل عامل الخدمة وتخزين الملفات
+  const reg = await tab.eval(`navigator.serviceWorker.ready.then(function(r){ return !!r.active; })`, true);
+  await sleep(2500);
+  const cached = await tab.eval(`(async function(){
+    var names = await caches.keys();
+    var out = {};
+    for (var i=0;i<names.length;i++){ var c = await caches.open(names[i]); var ks = await c.keys(); out[names[i]] = ks.length; }
+    return JSON.stringify(out);
+  })()`, true);
+  await tab.send('Network.enable');
+  await tab.send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+  await tab.send('Page.reload', { ignoreCache: false });
+  await sleep(2500);
+  const after = await tab.eval(`(function(){ return JSON.stringify({ ready: document.readyState, app: !!window.__domino, screen: window.__domino ? window.__domino.screen() : null, title: document.title }); })()`);
+  // لعب جولة قصيرة بدون شبكة
+  await click(tab, '#btn-bot');
+  let ok = false;
+  try { await tab.waitFor(`__domino.screen()==='screen-game'`, 8000); ok = true; } catch (e) { ok = false; }
+  const phase = ok ? await tab.eval(`__domino.phase()`) : null;
+  const errors = tab.errors.slice();
+  await tab.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  await closeTab(tab);
+  return { swRegistered: reg, caches: JSON.parse(cached), afterOfflineReload: JSON.parse(after), offlineGameStarted: ok, phase, errors };
+}
+
 async function online() {
   const a = await boot(await newTab('about:blank'), 'لاعب');
   const b = await boot(await newTab('about:blank'), 'سيد');
@@ -287,6 +314,7 @@ async function online() {
     else if (mode === 'online') out = await online();
     else if (mode === 'pips') out = await pips();
     else if (mode === 'views') out = await views();
+    else if (mode === 'pwa') out = await pwa();
     else throw new Error('unknown mode');
     console.log(JSON.stringify({ ok: true, mode, out }, null, 1));
   } catch (e) {
